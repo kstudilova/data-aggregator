@@ -32,5 +32,5 @@ tasks.withType<JavaExec>().configureEach {
 }
 
 application {
-    mainClass.set("app.Main")
+    mainClass.set("app.Application")
 }
