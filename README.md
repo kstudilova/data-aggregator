@@ -153,7 +153,7 @@ Linux / macOS:
 | `storage` | Интерфейс хранилища, реализации CSV/JSON и реестр |
 | `exception` | Собственные классы исключений |
 
-`Main` запускает `Application`.
+Точка входа `main()` находится в классе `Application`.
 В `Application` создаются объекты и передаются зависимости.
 `ConsoleApplication` выполняет выбранную команду.
 
@@ -167,3 +167,91 @@ Linux / macOS:
 ```
 
 Настройка применяется к текущему сеансу консоли.
+
+## Демонстрация работы программы
+
+### 1. Сборка проекта из исходников
+
+```powershell
+.\gradlew.bat clean build
+```
+
+Ожидаемый результат: `BUILD SUCCESSFUL`.
+
+### 2. Сбор данных из всех трёх API в JSON
+
+```powershell
+.\gradlew.bat run --args="collect --sources openvan,wikipedia,osrm --format json --mode new --file demo.json"
+```
+
+Программа выводит количество сохранённых записей и путь к файлу.
+Количество записей зависит от ответов API.
+
+### 3. Просмотр всех записей JSON
+
+```powershell
+.\gradlew.bat run --args="view --format json --file demo.json"
+```
+
+В выводе представлены записи трёх источников с общими полями:
+источник, категория, название, время получения и характеристики.
+
+Команда читает локальный файл без обращения к API.
+
+### 4. Фильтрация по источнику OSRM
+
+```powershell
+.\gradlew.bat run --args="view --format json --file demo.json --source osrm"
+```
+
+В выводе остаются только записи с источником `osrm`.
+
+### 5. Создание CSV с результатами Wikipedia
+
+```powershell
+.\gradlew.bat run --args="collect --sources wikipedia --format csv --mode new --file demo.csv"
+```
+
+Программа создаёт или перезаписывает `demo.csv`.
+Запомните количество сохранённых записей.
+
+### 6. Добавление маршрутов OSRM в тот же CSV
+
+```powershell
+.\gradlew.bat run --args="collect --sources osrm --format csv --mode append --file demo.csv"
+```
+
+Новые записи добавляются в файл с сохранением прежних.
+Запомните количество добавленных записей.
+
+### 7. Проверка дозаписи в CSV
+
+```powershell
+.\gradlew.bat run --args="view --format csv --file demo.csv"
+```
+
+В файле должны присутствовать статьи Wikipedia и маршруты OSRM.
+Количество показанных записей должно равняться сумме записей,
+сохранённых на шагах 5 и 6.
+
+### 8. Проверка обработки ошибки
+
+Укажите неизвестный источник:
+
+```powershell
+.\gradlew.bat run --args="collect --sources nope --format json --mode new --file demo-error.json"
+```
+
+Программа обработает `RegistryException` и запишет ошибку в лог.
+HTTP-запросы и сохранение данных выполняться не будут.
+Эта проверка не требует доступа к API.
+
+Просмотр последних строк лога:
+
+```powershell
+Get-Content -Encoding utf8 .\logs\errors.log -Tail 30
+```
+
+В логе будут сообщение об ошибке и стек вызовов.
+Поскольку исключение перехвачено приложением, Gradle может вывести
+`BUILD SUCCESSFUL` — это не означает, что данные были собраны.
