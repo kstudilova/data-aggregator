@@ -16,6 +16,8 @@ repositories {
     mavenCentral()
 }
 
+val mockitoAgent = configurations.create("mockitoAgent")
+
 dependencies {
     implementation(platform(
         org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
@@ -29,10 +31,23 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    mockitoAgent(platform(
+        org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+    ))
+
+    mockitoAgent("org.mockito:mockito-core") {
+        isTransitive = false
+    }
 }
 
 tasks.test {
     useJUnitPlatform()
+
+    jvmArgs(
+        "-javaagent:${mockitoAgent.asPath}",
+        "-Xshare:off"
+    )
 }
 
 tasks.withType<JavaExec>().configureEach {
