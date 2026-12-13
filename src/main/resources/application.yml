@@ -1,0 +1,30 @@
+app:
+  default-n: 3
+  default-t: 10
+  default-file-path: data.json
+  default-format: json
+  default-mode: append
+  default-apis:
+    - openvan
+    - wikipedia
+    - osrm
+
+  sources:
+    openvan:
+      - country: "ru"
+      - country: "de"
+
+    wikipedia:
+      - query: "Казанский собор"
+      - query: "Эрмитаж"
+
+    osrm:
+      - startLongitude: "30.3158"
+        startLatitude: "59.9391"
+        endLongitude: "30.3609"
+        endLatitude: "59.9311"
+
+      - startLongitude: "30.3141"
+        startLatitude: "59.9386"
+        endLongitude: "30.3351"
+        endLatitude: "59.9343"
