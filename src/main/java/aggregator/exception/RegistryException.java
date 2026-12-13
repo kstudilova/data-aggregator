@@ -1,4 +1,4 @@
-package exception;
+package aggregator.exception;
 
 public class RegistryException extends RuntimeException {
     public RegistryException(String message) {

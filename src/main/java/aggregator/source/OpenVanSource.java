@@ -1,11 +1,11 @@
-package source;
+package aggregator.source;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import exception.ApiResponseException;
-import http.HttpService;
-import model.AggregatedRecord;
-import parser.JsonResponseParser;
+import aggregator.exception.ApiResponseException;
+import aggregator.http.HttpService;
+import aggregator.model.AggregatedRecord;
+import aggregator.parser.JsonResponseParser;
 
 import java.io.IOException;
 import java.time.Instant;

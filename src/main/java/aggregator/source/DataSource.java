@@ -1,6 +1,6 @@
-package source;
+package aggregator.source;
 
-import model.AggregatedRecord;
+import aggregator.model.AggregatedRecord;
 
 import java.io.IOException;
 import java.util.List;

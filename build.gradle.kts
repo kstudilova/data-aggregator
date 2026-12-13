@@ -41,5 +41,5 @@ tasks.withType<JavaExec>().configureEach {
 }
 
 springBoot {
-    mainClass.set("app.Application")
+    mainClass.set("aggregator.Application")
 }

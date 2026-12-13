@@ -1,4 +1,4 @@
-package exception;
+package aggregator.exception;
 
 public class CliException extends RuntimeException {
     public CliException(String message) {

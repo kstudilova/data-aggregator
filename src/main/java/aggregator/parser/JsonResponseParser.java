@@ -1,10 +1,10 @@
-package parser;
+package aggregator.parser;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import exception.ApiResponseException;
+import aggregator.exception.ApiResponseException;
 
 public class JsonResponseParser {
     public JsonObject parse(String responseBody) {

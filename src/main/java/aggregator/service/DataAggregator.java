@@ -1,7 +1,7 @@
-package service;
+package aggregator.service;
 
-import model.AggregatedRecord;
-import source.DataSource;
+import aggregator.model.AggregatedRecord;
+import aggregator.source.DataSource;
 
 import java.io.IOException;
 import java.util.ArrayList;

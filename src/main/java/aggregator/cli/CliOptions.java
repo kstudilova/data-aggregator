@@ -1,4 +1,4 @@
-package cli;
+package aggregator.cli;
 
 import java.nio.file.Path;
 import java.util.List;

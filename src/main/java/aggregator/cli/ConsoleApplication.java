@@ -1,12 +1,12 @@
-package cli;
+package aggregator.cli;
 
-import exception.CliException;
-import model.AggregatedRecord;
-import service.DataAggregator;
-import source.DataSource;
-import source.SourceRegistry;
-import storage.RecordStorage;
-import storage.StorageRegistry;
+import aggregator.exception.CliException;
+import aggregator.model.AggregatedRecord;
+import aggregator.service.DataAggregator;
+import aggregator.source.DataSource;
+import aggregator.source.SourceRegistry;
+import aggregator.storage.RecordStorage;
+import aggregator.storage.StorageRegistry;
 
 import java.io.IOException;
 import java.util.List;

@@ -1,4 +1,4 @@
-package exception;
+package aggregator.exception;
 
 public class ApiResponseException extends RuntimeException {
     public ApiResponseException(String message) {

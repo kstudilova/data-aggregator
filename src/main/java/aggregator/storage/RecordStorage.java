@@ -1,6 +1,6 @@
-package storage;
+package aggregator.storage;
 
-import model.AggregatedRecord;
+import aggregator.model.AggregatedRecord;
 
 import java.io.IOException;
 import java.nio.file.Path;

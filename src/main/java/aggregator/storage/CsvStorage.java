@@ -1,9 +1,9 @@
-package storage;
+package aggregator.storage;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
-import model.AggregatedRecord;
+import aggregator.model.AggregatedRecord;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVPrinter;
@@ -38,7 +38,7 @@ public class CsvStorage implements RecordStorage {
 
         try (BufferedWriter writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.WRITE, mode); CSVPrinter printer = new CSVPrinter(writer, CSVFormat.RFC4180)) {
             if (writeHeader) {
-                printer.printRecord("source", "category", "title", "fetchedAt", "attributes");
+                printer.printRecord("aggregator", "category", "title", "fetchedAt", "attributes");
             }
 
             for (AggregatedRecord record : records) {
@@ -60,7 +60,7 @@ public class CsvStorage implements RecordStorage {
 
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8); CSVParser parser = format.parse(reader)) {
 
-            List< String > expectedHeader = List.of("source", "category", "title", "fetchedAt", "attributes");
+            List< String > expectedHeader = List.of("aggregator", "category", "title", "fetchedAt", "attributes");
 
             if (!parser.getHeaderNames().equals(expectedHeader)) {
                 throw new IOException("Некорректный заголовок CSV");
@@ -71,7 +71,7 @@ public class CsvStorage implements RecordStorage {
                     throw new IOException("Неверное число столбцов в записи " + row.getRecordNumber());
                 }
 
-                String source = row.get("source");
+                String source = row.get("aggregator");
                 String category = row.get("category");
                 String title = row.get("title");
                 Instant fetchedAt = Instant.parse(row.get("fetchedAt"));

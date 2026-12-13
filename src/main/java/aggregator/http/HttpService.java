@@ -1,6 +1,6 @@
-package http;
+package aggregator.http;
 
-import exception.ApiResponseException;
+import aggregator.exception.ApiResponseException;
 
 import java.io.IOException;
 import java.net.URI;

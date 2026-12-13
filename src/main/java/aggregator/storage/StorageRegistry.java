@@ -1,6 +1,6 @@
-package storage;
+package aggregator.storage;
 
-import exception.RegistryException;
+import aggregator.exception.RegistryException;
 
 import java.util.Map;
 

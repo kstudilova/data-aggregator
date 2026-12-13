@@ -1,7 +1,7 @@
-package storage;
+package aggregator.storage;
 
 import com.google.gson.*;
-import model.AggregatedRecord;
+import aggregator.model.AggregatedRecord;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -74,7 +74,7 @@ public class JsonStorage implements RecordStorage {
     private JsonObject toJsonObject(AggregatedRecord record) {
         JsonObject object = new JsonObject();
 
-        object.addProperty("source", record.getSource());
+        object.addProperty("aggregator", record.getSource());
         object.addProperty("category", record.getCategory());
         object.addProperty("title", record.getTitle());
         object.addProperty("fetchedAt", record.getFetchedAt().toString());
@@ -85,7 +85,7 @@ public class JsonStorage implements RecordStorage {
     }
 
     private AggregatedRecord fromJsonObject(JsonObject object) throws IOException {
-        String source = getRequiredString(object, "source");
+        String source = getRequiredString(object, "aggregator");
         String category = getRequiredString(object, "category");
         String title = getRequiredString(object, "title");
 

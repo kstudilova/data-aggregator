@@ -1,6 +1,6 @@
-package cli;
+package aggregator.cli;
 
-import exception.CliException;
+import aggregator.exception.CliException;
 
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;

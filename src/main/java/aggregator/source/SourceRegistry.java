@@ -1,6 +1,6 @@
-package source;
+package aggregator.source;
 
-import exception.RegistryException;
+import aggregator.exception.RegistryException;
 
 import java.util.ArrayList;
 import java.util.HashMap;
