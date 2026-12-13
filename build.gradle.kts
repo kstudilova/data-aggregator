@@ -1,24 +1,33 @@
 plugins {
     id("java")
-    id("application")
+    id("org.springframework.boot") version "4.2.0"
 }
 
 group = "org.example"
 version = "1.0-SNAPSHOT"
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(26)
+    }
+}
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
+    implementation(platform(
+        org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+    ))
+
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+
     implementation("com.google.code.gson:gson:2.15.0")
     implementation("org.apache.commons:commons-csv:1.14.1")
 
-    implementation("org.slf4j:slf4j-api:2.0.18")
-    runtimeOnly("ch.qos.logback:logback-classic:1.6.6")
-
-    testImplementation(platform("org.junit:junit-bom:6.0.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -31,6 +40,6 @@ tasks.withType<JavaExec>().configureEach {
     systemProperty("stderr.encoding", "UTF-8")
 }
 
-application {
+springBoot {
     mainClass.set("app.Application")
 }
