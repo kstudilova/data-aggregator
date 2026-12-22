@@ -1,15 +1,15 @@
 package aggregator.storage;
 
-import com.google.gson.*;
 import aggregator.model.AggregatedRecord;
+import com.google.gson.*;
+import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
+import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Component("json")
 public class JsonStorage implements RecordStorage {
     private final Gson gson_;
 
@@ -25,7 +26,7 @@ public class JsonStorage implements RecordStorage {
     }
 
     @Override
-    public void save(Path path, List <AggregatedRecord > records, boolean append) throws IOException {
+    public synchronized void save(Path path, List <AggregatedRecord > records, boolean append) throws IOException {
         List< AggregatedRecord > allRecords = new ArrayList< >();
 
         if (append && Files.exists(path) && Files.size(path) > 0) {
@@ -41,13 +42,21 @@ public class JsonStorage implements RecordStorage {
         }
         String json = gson_.toJson(array);
 
-        try (BufferedWriter writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
-            writer.write(json);
+        Path destination = path.toAbsolutePath();
+
+        Path temp = Files.createTempFile(destination.getParent(), ".aggregator-", ".tmp");
+
+        try {
+            Files.writeString(temp, json, StandardCharsets.UTF_8);
+
+            Files.move(temp, destination, StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            Files.deleteIfExists(temp);
         }
     }
 
     @Override
-    public List< AggregatedRecord > read(Path path) throws IOException {
+    public synchronized List< AggregatedRecord > read(Path path) throws IOException {
         List< AggregatedRecord > records = new ArrayList<>();
 
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
@@ -74,7 +83,7 @@ public class JsonStorage implements RecordStorage {
     private JsonObject toJsonObject(AggregatedRecord record) {
         JsonObject object = new JsonObject();
 
-        object.addProperty("aggregator", record.getSource());
+        object.addProperty("source", record.getSource());
         object.addProperty("category", record.getCategory());
         object.addProperty("title", record.getTitle());
         object.addProperty("fetchedAt", record.getFetchedAt().toString());
@@ -85,7 +94,7 @@ public class JsonStorage implements RecordStorage {
     }
 
     private AggregatedRecord fromJsonObject(JsonObject object) throws IOException {
-        String source = getRequiredString(object, "aggregator");
+        String source = getRequiredString(object, "source");
         String category = getRequiredString(object, "category");
         String title = getRequiredString(object, "title");
 

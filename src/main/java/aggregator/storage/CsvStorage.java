@@ -8,6 +8,7 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVPrinter;
 import org.apache.commons.csv.CSVRecord;
+import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -23,7 +24,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+@Component("csv")
 public class CsvStorage implements RecordStorage {
+    private static final List< String > HEADER = List.of("source", "category", "title", "fetchedAt", "attributes");
+
     private final Gson gson_;
 
     public CsvStorage(Gson gson) {
@@ -31,14 +35,14 @@ public class CsvStorage implements RecordStorage {
     }
 
     @Override
-    public void save(Path path, List<AggregatedRecord> records, boolean append) throws IOException {
+    public synchronized void save(Path path, List<AggregatedRecord> records, boolean append) throws IOException {
         boolean writeHeader = !append || !Files.exists(path) || Files.size(path) == 0;
 
         StandardOpenOption mode = append ? StandardOpenOption.APPEND : StandardOpenOption.TRUNCATE_EXISTING;
 
         try (BufferedWriter writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.WRITE, mode); CSVPrinter printer = new CSVPrinter(writer, CSVFormat.RFC4180)) {
             if (writeHeader) {
-                printer.printRecord("aggregator", "category", "title", "fetchedAt", "attributes");
+                printer.printRecord(HEADER);
             }
 
             for (AggregatedRecord record : records) {
@@ -48,7 +52,7 @@ public class CsvStorage implements RecordStorage {
     }
 
     @Override
-    public List< AggregatedRecord > read(Path path) throws IOException {
+    public synchronized List< AggregatedRecord > read(Path path) throws IOException {
         List< AggregatedRecord > records = new ArrayList<>();
 
         CSVFormat format = CSVFormat.RFC4180.builder()
@@ -60,9 +64,7 @@ public class CsvStorage implements RecordStorage {
 
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8); CSVParser parser = format.parse(reader)) {
 
-            List< String > expectedHeader = List.of("aggregator", "category", "title", "fetchedAt", "attributes");
-
-            if (!parser.getHeaderNames().equals(expectedHeader)) {
+            if (!parser.getHeaderNames().equals(HEADER)) {
                 throw new IOException("Некорректный заголовок CSV");
             }
 
@@ -71,7 +73,7 @@ public class CsvStorage implements RecordStorage {
                     throw new IOException("Неверное число столбцов в записи " + row.getRecordNumber());
                 }
 
-                String source = row.get("aggregator");
+                String source = row.get("source");
                 String category = row.get("category");
                 String title = row.get("title");
                 Instant fetchedAt = Instant.parse(row.get("fetchedAt"));
