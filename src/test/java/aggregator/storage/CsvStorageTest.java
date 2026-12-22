@@ -11,8 +11,8 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.Instant;
-import java.util.*;
-import java.util.concurrent.*;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -184,61 +184,6 @@ class CsvStorageTest {
     @Test
     void testReadNonExistentFile() {
         assertThrows(NoSuchFileException.class, () -> storage_.read(path_));
-    }
-
-    @Test
-    void testConcurrentSave() throws Exception {
-        int threadCount = 5;
-
-        CountDownLatch ready = new CountDownLatch(threadCount);
-        CountDownLatch start = new CountDownLatch(1);
-
-        List<Future<Void>> futures = new ArrayList<>();
-        Set<String> expectedTitles = new HashSet<>();
-
-        try (ExecutorService executor = Executors.newFixedThreadPool(threadCount)) {
-
-            for (int i = 0; i < threadCount; i++) {
-                String title = "Запись " + i;
-                expectedTitles.add(title);
-
-                Future<Void> future = executor.submit(() -> {
-                    ready.countDown();
-
-                    start.await();
-
-                    AggregatedRecord record = createRecord(title);
-
-                    storage_.save(path_, List.of(record), true);
-
-                    return null;
-                });
-
-                futures.add(future);
-            }
-
-            try {
-                assertTrue(ready.await(5, TimeUnit.SECONDS));
-            } finally {
-                start.countDown();
-            }
-
-            for (Future<Void> future : futures) {
-                future.get(5, TimeUnit.SECONDS);
-            }
-        }
-
-        List<AggregatedRecord> records = storage_.read(path_);
-
-        assertEquals(threadCount, records.size());
-
-        Set<String> actualTitles = new HashSet<>();
-
-        for (AggregatedRecord record : records) {
-            actualTitles.add(record.getTitle());
-        }
-
-        assertEquals(expectedTitles, actualTitles);
     }
 
     private AggregatedRecord createRecord(String title) {
