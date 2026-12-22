@@ -1,24 +1,26 @@
 package aggregator.source;
 
+import aggregator.exception.InvalidQueryParamsException;
+import aggregator.model.QueryParams;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import aggregator.exception.ApiResponseException;
 import aggregator.http.HttpService;
 import aggregator.model.AggregatedRecord;
 import aggregator.parser.JsonResponseParser;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.time.Instant;
 import java.util.*;
 
+@Component("openvan")
 public class OpenVanSource implements DataSource {
-    private final HttpService httpService_;
-    private final String country_;
+    private static final String BASE_URL = "https://openvan.camp/api/fuel/prices";
+
     private final JsonResponseParser jsonParser_;
 
-    public OpenVanSource(HttpService httpService, String country, JsonResponseParser parser) {
-        httpService_ = httpService;
-        country_ = country;
+    public OpenVanSource(JsonResponseParser parser) {
         jsonParser_ = parser;
     }
 
@@ -28,27 +30,45 @@ public class OpenVanSource implements DataSource {
     }
 
     @Override
-    public List< AggregatedRecord > fetch() throws IOException, InterruptedException {
-        String url = "https://openvan.camp/api/fuel/prices?country=" + country_;
-        String responseBody = httpService_.get(url);
+    public void validate(QueryParams params) {
+        String country = params.getParams().get("country");
 
-        JsonObject root = jsonParser_.parse(responseBody);
+        if (country == null || country.isBlank()) {
+            throw new InvalidQueryParamsException(
+                    "OpenVan: необходимо указать страну"
+            );
+        }
 
+        if (!country.matches("[a-zA-Z]{2}")) {
+            throw new InvalidQueryParamsException(
+                    "Код страны должен состоять из двух латинских букв"
+            );
+        }
+    }
+
+    @Override
+    public String buildUrl(QueryParams params) {
+        return BASE_URL + "?" + params.toQueryString();
+    }
+
+    @Override
+    public List< AggregatedRecord > parse(JsonObject root, QueryParams params) {
         JsonElement success = root.get("success");
+
         if (success == null || !success.isJsonPrimitive() || !success.getAsJsonPrimitive().isBoolean()) {
             throw new ApiResponseException("В ответе OpenVan отсутствует или некорректно поле success");
         }
+
         if (!success.getAsBoolean()) {
             throw new ApiResponseException("OpenVan сообщил об ошибке");
         }
 
         JsonObject data = jsonParser_.getRequiredObject(root, "data");
 
-        String countryCode = country_.toUpperCase(Locale.ROOT);
+        String countryCode = params.getParams().get("country").toUpperCase(Locale.ROOT);
         JsonObject countryData = jsonParser_.getRequiredObject(data, countryCode);
 
         JsonObject prices = jsonParser_.getRequiredObject(countryData, "prices");
-
         JsonObject currencies = jsonParser_.getRequiredObject(countryData, "currencies");
         JsonObject units = jsonParser_.getRequiredObject(countryData, "units");
 

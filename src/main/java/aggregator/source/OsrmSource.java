@@ -1,36 +1,29 @@
 package aggregator.source;
 
+import aggregator.exception.InvalidQueryParamsException;
+import aggregator.model.QueryParams;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import aggregator.exception.ApiResponseException;
-import aggregator.http.HttpService;
 import aggregator.model.AggregatedRecord;
 import aggregator.parser.JsonResponseParser;
+import org.springframework.stereotype.Component;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Component("osrm")
 public class OsrmSource implements DataSource {
-    private final HttpService httpService_;
+    private static final String BASE_URL = "https://router.project-osrm.org/route/v1/driving/";
+
     private final JsonResponseParser jsonParser_;
 
-    private final double startLongitude_;
-    private final double startLatitude_;
-    private final double endLongitude_;
-    private final double endLatitude_;
-
-    public OsrmSource(HttpService httpService, JsonResponseParser parser, double startLongitude, double startLatitude, double endLongitude, double endLatitude) {
-        httpService_ = httpService;
+    public OsrmSource(JsonResponseParser parser) {
         jsonParser_ = parser;
-        startLongitude_ = startLongitude;
-        startLatitude_ = startLatitude;
-        endLongitude_ = endLongitude;
-        endLatitude_ = endLatitude;
     }
 
     @Override
@@ -39,10 +32,33 @@ public class OsrmSource implements DataSource {
     }
 
     @Override
-    public List< AggregatedRecord > fetch() throws IOException, InterruptedException {
-        String url = "https://router.project-osrm.org/route/v1/driving/" + startLongitude_ + "," + startLatitude_ + ";" + endLongitude_ + "," + endLatitude_ + "?overview=false&alternatives=true";
-        String responseBody = httpService_.get(url);
-        JsonObject root = jsonParser_.parse(responseBody);
+    public void validate(QueryParams params) {
+        validateCoordinate(params, "startLongitude", 180);
+        validateCoordinate(params, "startLatitude", 90);
+        validateCoordinate(params, "endLongitude", 180);
+        validateCoordinate(params, "endLatitude", 90);
+    }
+
+    @Override
+    public String buildUrl(QueryParams params) {
+        Map<String, String> coordinates = params.getParams();
+
+        return BASE_URL
+                + coordinates.get("startLongitude") + ","
+                + coordinates.get("startLatitude") + ";"
+                + coordinates.get("endLongitude") + ","
+                + coordinates.get("endLatitude")
+                + "?overview=false&alternatives=true";
+    }
+
+    @Override
+    public List< AggregatedRecord > parse(JsonObject root, QueryParams params) {
+        Map< String, String > coordinates = params.getParams();
+
+        String startLongitude = coordinates.get("startLongitude");
+        String startLatitude = coordinates.get("startLatitude");
+        String endLongitude = coordinates.get("endLongitude");
+        String endLatitude = coordinates.get("endLatitude");
 
         String code = jsonParser_.getRequiredString(root, "code");
         if (!code.equals("Ok")) {
@@ -72,8 +88,8 @@ public class OsrmSource implements DataSource {
         String startName = jsonParser_.getRequiredString(startPoint, "name");
         String endName = jsonParser_.getRequiredString(endPoint, "name");
 
-        String startLabel = startName.isBlank() ? startLongitude_ + ", " + startLatitude_ : startName;
-        String endLabel = endName.isBlank() ? endLongitude_ + ", " + endLatitude_ : endName;
+        String startLabel = startName.isBlank() ? startLongitude + ", " + startLatitude : startName;
+        String endLabel = endName.isBlank() ? endLongitude + ", " + endLatitude : endName;
 
         List< AggregatedRecord > records = new ArrayList< >();
         Instant fetchedAt = Instant.now();
@@ -88,13 +104,16 @@ public class OsrmSource implements DataSource {
             double distance = jsonParser_.getRequiredDouble(route, "distance");
             double duration = jsonParser_.getRequiredDouble(route, "duration");
 
-            Map<String, String> attributes = new HashMap<>();
+            Map< String, String > attributes = new HashMap< >();
+
             attributes.put("distanceMeters", Double.toString(distance));
             attributes.put("durationSeconds", Double.toString(duration));
-            attributes.put("startLongitude", Double.toString(startLongitude_));
-            attributes.put("startLatitude", Double.toString(startLatitude_));
-            attributes.put("endLongitude", Double.toString(endLongitude_));
-            attributes.put("endLatitude", Double.toString(endLatitude_));
+
+            attributes.put("startLongitude", startLongitude);
+            attributes.put("startLatitude", startLatitude);
+            attributes.put("endLongitude", endLongitude);
+            attributes.put("endLatitude", endLatitude);
+
             attributes.put("startName", startName);
             attributes.put("endName", endName);
             attributes.put("routeNumber", Integer.toString(routeNumber));
@@ -106,5 +125,23 @@ public class OsrmSource implements DataSource {
             routeNumber++;
         }
         return records;
+    }
+
+    private void validateCoordinate(QueryParams params, String name, int limit) {
+        String value = params.getParams().get(name);
+
+        if (value == null || value.isBlank()) {
+            throw new InvalidQueryParamsException("Отсутствует координата: " + name);
+        }
+
+        if (!value.matches("-?\\d+(\\.\\d+)?")) {
+            throw new InvalidQueryParamsException("Некорректный формат координаты: " + name);
+        }
+
+        double coordinate = Double.parseDouble(value);
+
+        if (!Double.isFinite(coordinate) || Math.abs(coordinate) > limit) {
+            throw new InvalidQueryParamsException("Недопустимая координата: " + name);
+        }
     }
 }

@@ -1,31 +1,28 @@
 package aggregator.source;
 
+import aggregator.exception.InvalidQueryParamsException;
+import aggregator.model.QueryParams;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import aggregator.exception.ApiResponseException;
-import aggregator.http.HttpService;
 import aggregator.model.AggregatedRecord;
 import aggregator.parser.JsonResponseParser;
+import org.springframework.stereotype.Component;
 
-import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Component("wikipedia")
 public class WikipediaSource implements DataSource {
-    private final HttpService httpService_;
-    private final String query_;
+    private static final String BASE_URL = "https://ru.wikipedia.org/w/rest.php/v1/search/page";
+
     private final JsonResponseParser jsonParser_;
 
-
-    public WikipediaSource(HttpService httpService, String query, JsonResponseParser parser) {
-        httpService_ = httpService;
-        query_ = query;
+    public WikipediaSource(JsonResponseParser parser) {
         jsonParser_ = parser;
     }
 
@@ -35,13 +32,26 @@ public class WikipediaSource implements DataSource {
     }
 
     @Override
-    public List< AggregatedRecord > fetch() throws IOException, InterruptedException {
-        String encodedQuery = URLEncoder.encode(query_, StandardCharsets.UTF_8);
-        String url = "https://ru.wikipedia.org/w/rest.php/v1/search/page?q=" + encodedQuery + "&limit=3";
+    public void validate(QueryParams params) {
+        String query = params.getParams().get("query");
 
-        String responseBody = httpService_.get(url);
-        JsonObject root = jsonParser_.parse(responseBody);
+        if (query == null || query.isBlank()) {
+            throw new InvalidQueryParamsException("Wikipedia: необходимо указать поисковый запрос");
+        }
+    }
 
+    @Override
+    public String buildUrl(QueryParams params) {
+        QueryParams apiParams = new QueryParams();
+
+        apiParams.add("q", params.getParams().get("query"));
+        apiParams.add("limit", "3");
+
+        return BASE_URL + "?" + apiParams.toQueryString();
+    }
+
+    @Override
+    public List< AggregatedRecord > parse(JsonObject root, QueryParams params) {
         JsonArray pages = jsonParser_.getRequiredArray(root, "pages");
 
         List< AggregatedRecord > records = new ArrayList< >();
@@ -58,6 +68,7 @@ public class WikipediaSource implements DataSource {
 
             Map< String, String > attributes = new HashMap< >();
             attributes.put("key", key);
+            attributes.put("query", params.getParams().get("query"));
 
             JsonElement descriptionElement = page.get("description");
             if (descriptionElement != null && !descriptionElement.isJsonNull()) {
