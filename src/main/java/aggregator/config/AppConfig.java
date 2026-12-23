@@ -7,9 +7,11 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Scope;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 
 @Configuration
 public class AppConfig {
@@ -34,5 +36,11 @@ public class AppConfig {
     @Bean
     public Map< String, List< QueryParams > > defaultParams(AppProperties appProperties) {
         return appProperties.convertSourcesToQueryParams();
+    }
+
+    @Bean
+    @Scope("prototype")
+    public ScheduledThreadPoolExecutor pollingPool() {
+        return new ScheduledThreadPoolExecutor(1);
     }
 }

@@ -2,12 +2,14 @@ package aggregator.config;
 
 import aggregator.model.QueryParams;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -20,6 +22,9 @@ class AppConfigTest {
     @Autowired
     @Qualifier("defaultParams")
     private Map<String, List<QueryParams>> defaultParams;
+
+    @Autowired
+    private ObjectProvider< ScheduledThreadPoolExecutor > pools_;
 
     @Test
     void testDefaultSettings() {
@@ -43,5 +48,17 @@ class AppConfigTest {
 
         assertEquals("Казанский собор", defaultParams.get("wikipedia")
                 .getFirst().getParams().get("query"));
+    }
+
+    @Test
+    void testPollingPoolPrototype() {
+        try (ScheduledThreadPoolExecutor first = pools_.getObject();
+             ScheduledThreadPoolExecutor second = pools_.getObject()) {
+
+            assertNotSame(first, second);
+
+            assertEquals(1, first.getCorePoolSize());
+            assertEquals(1, second.getCorePoolSize());
+        }
     }
 }
