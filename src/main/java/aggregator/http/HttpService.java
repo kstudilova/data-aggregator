@@ -17,14 +17,14 @@ public class HttpService {
 
     public HttpService() {
         client_ = HttpClient.newBuilder()
-                .connectTimeout(CONNECT_TIMEOUT)
+                .connectTimeout(Duration.ofSeconds(5))
                 .build();
     }
 
     public String get(String url) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
-                .timeout(REQUEST_TIMEOUT)
+                .timeout(Duration.ofSeconds(15))
                 .header("User-Agent", "DataAggregator/1.0 (https://github.com/kstudilova/data-aggregator)")
                 .GET()
                 .build();
