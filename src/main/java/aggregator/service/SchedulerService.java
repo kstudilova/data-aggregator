@@ -7,6 +7,7 @@ import aggregator.exception.PollingStopException;
 import aggregator.model.AggregatedRecord;
 import aggregator.model.QueryParams;
 import aggregator.storage.RecordStorage;
+import aggregator.storage.StorageSettings;
 import aggregator.storage.WriteMode;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
@@ -39,9 +40,7 @@ public class SchedulerService {
     private int concurrency_;
     private int delay_;
 
-    private RecordStorage lastStorage_;
-    private Path lastPath_;
-    private String lastFormat_;
+    private StorageSettings lastSettings_;
 
     public SchedulerService(DataAggregator aggregator, ObjectProvider<ScheduledThreadPoolExecutor> pools) {
         aggregator_ = aggregator;
@@ -113,9 +112,7 @@ public class SchedulerService {
             concurrency_ = n;
             delay_ = t;
 
-            lastStorage_ = storage;
-            lastPath_ = path;
-            lastFormat_ = format;
+            lastSettings_ = new StorageSettings(storage, path, format);
         } catch (RuntimeException e) {
             scheduledExecutor_.shutdownNow();
 
@@ -162,6 +159,10 @@ public class SchedulerService {
                 "n", concurrency_,
                 "t", delay_
         );
+    }
+
+    public synchronized StorageSettings getLastSettings() {
+        return lastSettings_;
     }
 
     @PreDestroy
