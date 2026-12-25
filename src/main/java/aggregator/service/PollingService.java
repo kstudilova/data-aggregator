@@ -52,17 +52,17 @@ public class PollingService {
             request = new StartRequest();
         }
 
-        int n = request.getN() != null ? request.getN() : properties_.getDefaultN();
+        int n = request.n() != null ? request.n() : properties_.defaultN();
 
-        int t = request.getT() != null ? request.getT() : properties_.getDefaultT();
+        int t = request.t() != null ? request.t() : properties_.defaultT();
 
-        String file = request.getFile() != null ? request.getFile() : properties_.getDefaultFilePath();
+        String file = request.file() != null ? request.file() : properties_.defaultFilePath();
 
-        String format = request.getFormat() != null ? request.getFormat() : properties_.getDefaultFormat();
+        String format = request.format() != null ? request.format() : properties_.defaultFormat();
 
-        String modeStr = request.getMode() != null ? request.getMode() : properties_.getDefaultMode();
+        String modeStr = request.mode() != null ? request.mode() : properties_.defaultMode();
 
-        List< String > apis = request.getApis() != null ? request.getApis() : properties_.getDefaultApis();
+        List< String > apis = request.apis() != null ? request.apis() : properties_.defaultApis();
 
         WriteMode mode;
 
@@ -94,8 +94,8 @@ public class PollingService {
 
         Map< String, List< QueryParams > > params = new HashMap<>(defaultParams_);
 
-        if (request.getSources() != null) {
-            params.putAll(convertToQueryParams(request.getSources()));
+        if (request.sources() != null) {
+            params.putAll(convertToQueryParams(request.sources()));
         }
 
         if (apis == null || apis.isEmpty()) {
@@ -135,10 +135,10 @@ public class PollingService {
         StorageSettings settings = scheduler_.getLastSettings();
 
         if (settings == null) {
-            String format = properties_.getDefaultFormat();
+            String format = properties_.defaultFormat();
 
             RecordStorage storage = storageRegistry_.select(format);
-            Path path = Path.of(properties_.getDefaultFilePath());
+            Path path = Path.of(properties_.defaultFilePath());
 
             settings = new StorageSettings(storage, path, format);
         }

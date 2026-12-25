@@ -4,6 +4,7 @@ import aggregator.model.AggregatedRecord;
 import aggregator.model.StartRequest;
 import aggregator.service.PollingService;
 import aggregator.service.SchedulerService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -26,10 +27,10 @@ public class PollingController {
     }
 
     @PostMapping("/polling/stop")
-    public String stop() {
+    public ResponseEntity< String > stop() {
         scheduler_.stop();
 
-        return "Опрос остановлен";
+        return ResponseEntity.ok("Опрос остановлен");
     }
 
     @GetMapping("/polling/status")

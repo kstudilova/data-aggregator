@@ -5,6 +5,7 @@ import aggregator.model.QueryParams;
 import aggregator.parser.JsonResponseParser;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Scope;
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 
 @Configuration
+@EnableConfigurationProperties(AppProperties.class)
 public class AppConfig {
 
     @Bean

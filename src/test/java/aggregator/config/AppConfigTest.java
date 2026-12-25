@@ -28,11 +28,11 @@ class AppConfigTest {
 
     @Test
     void testDefaultSettings() {
-        assertEquals(3, appProperties.getDefaultN());
-        assertEquals(10, appProperties.getDefaultT());
-        assertEquals("json", appProperties.getDefaultFormat());
-        assertEquals("append", appProperties.getDefaultMode());
-        assertEquals("data.json", appProperties.getDefaultFilePath());
+        assertEquals(3, appProperties.defaultN());
+        assertEquals(10, appProperties.defaultT());
+        assertEquals("json", appProperties.defaultFormat());
+        assertEquals("append", appProperties.defaultMode());
+        assertEquals("data.json", appProperties.defaultFilePath());
     }
 
     @Test

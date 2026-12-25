@@ -32,6 +32,8 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class SchedulerServiceTest {
+    private static final Path TEST_PATH = Path.of("test.json");
+
     @Mock
     private DataAggregator aggregator_;
 
@@ -85,7 +87,7 @@ class SchedulerServiceTest {
 
         startScheduler();
 
-        assertThrows(PollingAlreadyRunningException.class, () -> startScheduler());
+        assertThrows(PollingAlreadyRunningException.class, this::startScheduler);
 
         assertTrue(scheduler_.isRunning());
 
@@ -145,7 +147,7 @@ class SchedulerServiceTest {
                         List.of("openvan"),
                         Map.of("openvan", List.of(params_)),
                         storage_,
-                        Path.of("test.json"),
+                        TEST_PATH,
                         WriteMode.CREATE,
                         "json",
                         n,
@@ -164,7 +166,7 @@ class SchedulerServiceTest {
                         List.of(),
                         Map.of(),
                         storage_,
-                        Path.of("test.json"),
+                        TEST_PATH,
                         WriteMode.CREATE,
                         "json",
                         2,
@@ -183,7 +185,7 @@ class SchedulerServiceTest {
                         List.of("openvan"),
                         Map.of(),
                         storage_,
-                        Path.of("test.json"),
+                        TEST_PATH,
                         WriteMode.CREATE,
                         "json",
                         2,
@@ -202,7 +204,7 @@ class SchedulerServiceTest {
                         List.of("openvan"),
                         Map.of("openvan", List.of()),
                         storage_,
-                        Path.of("test.json"),
+                        TEST_PATH,
                         WriteMode.CREATE,
                         "json",
                         2,
@@ -227,7 +229,7 @@ class SchedulerServiceTest {
                 List.of("openvan"),
                 Map.of("openvan", List.of(params_, duplicate)),
                 storage_,
-                Path.of("test.json"),
+                TEST_PATH,
                 WriteMode.APPEND,
                 "json",
                 1,
@@ -263,7 +265,7 @@ class SchedulerServiceTest {
                     List.of("openvan"),
                     Map.of("openvan", List.of(params_, duplicate)),
                     storage_,
-                    Path.of("test.json"),
+                    TEST_PATH,
                     WriteMode.APPEND,
                     "json",
                     2,
@@ -316,7 +318,7 @@ class SchedulerServiceTest {
                     List.of("openvan"),
                     Map.of("openvan", List.of(params_, second, third)),
                     storage_,
-                    Path.of("test.json"),
+                    TEST_PATH,
                     WriteMode.APPEND,
                     "json",
                     2,
@@ -391,7 +393,7 @@ class SchedulerServiceTest {
                     List.of("openvan"),
                     Map.of("openvan", List.of(params_)),
                     storage_,
-                    Path.of("test.json"),
+                    TEST_PATH,
                     WriteMode.APPEND,
                     "json",
                     2,
@@ -433,7 +435,7 @@ class SchedulerServiceTest {
                 List.of("openvan"),
                 Map.of("openvan", List.of(params_)),
                 storage_,
-                Path.of("test.json"),
+                TEST_PATH,
                 WriteMode.APPEND,
                 "json",
                 1,
@@ -455,7 +457,7 @@ class SchedulerServiceTest {
                 List.of("openvan"),
                 Map.of("openvan", List.of(params_)),
                 storage_,
-                Path.of("test.json"),
+                TEST_PATH,
                 WriteMode.APPEND,
                 "json",
                 1,
@@ -480,14 +482,14 @@ class SchedulerServiceTest {
                 List.of("openvan"),
                 Map.of("openvan", List.of(params_)),
                 storage_,
-                Path.of("test.json"),
+                TEST_PATH,
                 WriteMode.CREATE,
                 "json",
                 2,
                 10
         );
 
-        verify(storage_, times(1)).save(Path.of("test.json"), List.of(), false);
+        verify(storage_, times(1)).save(TEST_PATH, List.of(), false);
     }
 
     @Test
@@ -506,7 +508,7 @@ class SchedulerServiceTest {
                 List.of("openvan"),
                 Map.of("openvan", List.of(params_)),
                 storage_,
-                Path.of("test.json"),
+                TEST_PATH,
                 WriteMode.APPEND,
                 "json",
                 2,

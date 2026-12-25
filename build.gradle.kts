@@ -1,6 +1,7 @@
 plugins {
     id("java")
     id("org.springframework.boot") version "4.2.0"
+    jacoco
 }
 
 group = "org.example"
@@ -48,6 +49,8 @@ tasks.test {
         "-javaagent:${mockitoAgent.asPath}",
         "-Xshare:off"
     )
+
+    finalizedBy(tasks.jacocoTestReport)
 }
 
 tasks.withType<JavaExec>().configureEach {
@@ -57,4 +60,35 @@ tasks.withType<JavaExec>().configureEach {
 
 springBoot {
     mainClass.set("aggregator.Application")
+}
+
+jacoco {
+    toolVersion = "0.8.15"
+}
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+}
+
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.test)
+
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = "0.70".toBigDecimal()
+            }
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(tasks.jacocoTestCoverageVerification)
 }

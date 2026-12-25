@@ -1,16 +1,14 @@
 package aggregator.source;
 
+import aggregator.exception.ApiResponseException;
 import aggregator.exception.InvalidQueryParamsException;
+import aggregator.model.AggregatedRecord;
 import aggregator.model.QueryParams;
+import aggregator.parser.JsonResponseParser;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import aggregator.exception.ApiResponseException;
-import aggregator.http.HttpService;
-import aggregator.model.AggregatedRecord;
-import aggregator.parser.JsonResponseParser;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.util.*;
 

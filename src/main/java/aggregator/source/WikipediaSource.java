@@ -63,7 +63,6 @@ public class WikipediaSource implements DataSource {
             }
             JsonObject page = element.getAsJsonObject();
 
-            String title = jsonParser_.getRequiredString(page, "title");
             String key = jsonParser_.getRequiredString(page, "key");
 
             Map< String, String > attributes = new HashMap< >();
@@ -82,6 +81,7 @@ public class WikipediaSource implements DataSource {
             }
             attributes.put("id", idElement.getAsString());
 
+            String title = jsonParser_.getRequiredString(page, "title");
             AggregatedRecord record = new AggregatedRecord(getName(), "place", title, fetchedAt, attributes);
             records.add(record);
         }

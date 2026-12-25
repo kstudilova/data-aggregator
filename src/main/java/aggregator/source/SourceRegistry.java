@@ -9,6 +9,15 @@ public class SourceRegistry {
     private final Map< String, DataSource > sources_;
 
     public SourceRegistry(Map< String, DataSource > sources) {
+        for (Map.Entry< String, DataSource > entry : sources.entrySet()) {
+            String name = entry.getKey();
+            DataSource source = entry.getValue();
+
+            if (!name.equals(source.getName())) {
+                throw new RegistryException("Имя бина не совпадает с названием источника: " + name);
+            }
+        }
+
         sources_ = Map.copyOf(sources);
     }
 
