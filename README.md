@@ -1,257 +1,103 @@
-# Data Aggregator
+Data Aggregator
+Сервис на Java 26 и Spring Boot периодически запрашивает данные у внешних API, преобразует ответы в записи единого формата и сохраняет их в JSON или CSV. Через REST API можно запустить и остановить опрос, проверить его состояние и прочитать сохранённые данные.
+Быстрый запуск
+Нужны JDK 26 и доступ к интернету для загрузки зависимостей и опроса внешних API. Gradle Wrapper входит в проект. Все команды ниже выполняются из корня проекта в PowerShell.
 
-Консольное Java-приложение для получения данных из трёх REST API,
-преобразования в единую модель и сохранения в CSV или JSON.
-
-## Источники данных
-
-| Название для CLI | Сервис | Данные |
-|---|---|---|
-| `openvan` | [OpenVan](https://openvan.camp/) | Цены на топливо |
-| `wikipedia` | [Wikipedia](https://ru.wikipedia.org/) | Результаты поиска статей |
-| `osrm` | [OSRM](https://project-osrm.org/) | Маршруты между двумя точками |
-
-Данные OpenVan предоставляются по лицензии CC BY 4.0.
-При отображении этих данных необходимо указывать источник:
-https://openvan.camp/.
-
-Текущие параметры запросов заданы в классе `Application`:
-
-- OpenVan: страна `ru`.
-- Wikipedia: запрос «Казанский собор».
-- OSRM: маршрут от точки `30.3158, 59.9391`
-  до точки `30.3609, 59.9311` (долгота, широта).
-
-## Технологии
-
-- Java 26.
-- Gradle с Kotlin DSL.
-- Java HttpClient для HTTP-запросов.
-- Gson для работы с JSON.
-- Apache Commons CSV для работы с CSV.
-
-Gradle Wrapper включён в репозиторий:
-отдельно устанавливать Gradle не требуется.
-
-## Сборка
-
-Команды выполняются из корня проекта.
-
-Windows PowerShell:
-
-```powershell
-.\gradlew.bat build
-```
-
-Linux / macOS:
-
-```bash
-./gradlew build
-```
-
-Для сборки требуется JDK 26. Для получения данных нужен доступ к интернету.
-
-## Запуск
-
-Примеры ниже приведены для Windows PowerShell.
-В Linux / macOS вместо `.\gradlew.bat` используйте `./gradlew`.
-
-### Справка
-
-```powershell
-.\gradlew.bat run --args="--help"
-```
-
-### Сбор и сохранение данных
-
-```powershell
-.\gradlew.bat run --args="collect --sources openvan,wikipedia,osrm --format json --mode new --file records.json"
-```
-
-Параметры команды `collect`:
-
-| Параметр | Назначение |
-|---|---|
-| `--sources` | Источники через запятую: `openvan`, `wikipedia`, `osrm` |
-| `--format` | Формат файла: `csv` или `json` |
-| `--mode` | Режим: `new` или `append` |
-| `--file` | Путь к файлу |
-
-Все четыре параметра обязательны.
-
-Режим `new` создаёт файл или перезаписывает существующий.
-Режим `append` добавляет записи, сохраняя предыдущие.
-Повторяющиеся записи автоматически не удаляются.
-
-Пример сохранения в CSV:
-
-```powershell
-.\gradlew.bat run --args="collect --sources wikipedia --format csv --mode new --file records.csv"
-```
-
-Пример добавления в JSON:
-
-```powershell
-.\gradlew.bat run --args="collect --sources wikipedia --format json --mode append --file records.json"
-```
-
-При ошибке получения данных от одного из выбранных источников
-сбор прерывается, сохранение полученного набора не выполняется.
-
-### Просмотр сохранённых данных
-
-Все записи:
-
-```powershell
-.\gradlew.bat run --args="view --format json --file records.json"
-```
-
-Только записи выбранного источника:
-
-```powershell
-.\gradlew.bat run --args="view --format csv --file records.csv --source wikipedia"
-```
-
-Параметры команды `view`:
-
-| Параметр | Назначение |
-|---|---|
-| `--format` | Формат читаемого файла: `csv` или `json` |
-| `--file` | Путь к существующему файлу |
-| `--source` | Необязательный фильтр по источнику |
-
-Команда `view` читает файл без обращения к API.
-Формат задаётся параметром `--format` и должен соответствовать содержимому файла.
-
-## Модель записи
-
-Каждая запись содержит:
-
-| Поле | Содержимое |
-|---|---|
-| `source` | Название источника |
-| `category` | Категория: `fuel`, `place` или `route` |
-| `title` | Название записи |
-| `fetchedAt` | Время получения записи приложением |
-| `attributes` | Характеристики в виде пар «строка — строка» |
-
-В CSV характеристики сохраняются как JSON-текст в отдельном столбце.
-В JSON характеристики сохраняются как вложенный объект.
-Файлы читаются и записываются в UTF-8.
-
-## Структура проекта
-
-| Пакет | Назначение |
-|---|---|
-| `app` | Точка входа и сборка объектов приложения |
-| `cli` | Разбор аргументов, выполнение команд и вывод |
-| `http` | Отправка HTTP-запросов |
-| `parser` | Разбор и проверка JSON-ответов API |
-| `source` | Источники данных, преобразование ответов в записи и реестр источников |
-| `model` | Единая модель `AggregatedRecord` |
-| `service` | Агрегация записей из выбранных источников |
-| `storage` | Интерфейс хранилища, реализации CSV/JSON и реестр |
-| `exception` | Собственные классы исключений |
-
-Точка входа `main()` находится в классе `Application`.
-В `Application` создаются объекты и передаются зависимости.
-`ConsoleApplication` выполняет выбранную команду.
-
-## Отображение кириллицы в PowerShell
-
-Если вместо русских букв отображаются неправильные символы,
-перед запуском выполните:
-
-```powershell
-[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
-```
-
-Настройка применяется к текущему сеансу консоли.
-
-## Демонстрация работы программы
-
-### 1. Сборка проекта из исходников
-
-```powershell
+В первом терминале соберите проект и запустите сервер.
 .\gradlew.bat clean build
-```
+.\gradlew.bat bootRun
+Оставьте первый терминал открытым. Во втором задайте адрес сервиса и запустите опрос с настройками из src/main/resources/application.yml.
+$base = "http://localhost:8080"
+Invoke-RestMethod -Method Post -Uri "$base/polling/start" -ContentType "application/json" -Body '{}'
+Invoke-RestMethod -Uri "$base/polling/status"
+После первых ответов API прочитайте данные, затем остановите опрос.
+Invoke-RestMethod -Uri "$base/data" | ConvertTo-Json -Depth 10
+Invoke-RestMethod -Method Post -Uri "$base/polling/stop"
+Invoke-RestMethod -Uri "$base/polling/status"
+После остановки поле running должно стать false. Сервер продолжает работать. Для завершения приложения нажмите Ctrl+C в первом терминале.
+Управление опросом
+Метод	Путь	Действие
+POST	/polling/start	Запустить фоновый опрос
+GET	/polling/status	Получить running, список источников apis, число потоков n и интервал t
+POST	/polling/stop	Остановить опрос и дождаться завершения текущей работы
+GET	/data	Прочитать сохранённые записи без обращения к внешним API
+GET	/data?source=wikipedia	Отфильтровать записи по источнику
+Параметры POST /polling/start
+Отсутствующие параметры берутся из раздела app в application.yml. Пустой объект {} запускает опрос с настройками по умолчанию.
+Поле	Назначение	По умолчанию
+apis	Непустой список источников	openvan, wikipedia, osrm
+n	Максимальное число одновременно работающих потоков опроса, больше нуля	3
+t	Пауза в секундах после завершения задачи, от нуля	10
+format	Формат хранения, json или csv	json
+file	Путь к файлу на машине сервера	data.json
+mode	create очищает файл один раз при запуске, append сохраняет прежние записи	append
+sources	Для каждого источника задаётся список наборов параметров	Из конфигурации
+Источники
+Имя	Данные	Параметры одного запроса
+openvan	OpenVan — цены на топливо	country — код страны, например ru
+wikipedia	Wikipedia — результаты поиска статей	query — непустая строка поиска
+osrm	OSRM — автомобильные маршруты	startLongitude, startLatitude, endLongitude, endLatitude
+Источник данных о ценах на топливо — OpenVan, лицензия CC BY 4.0.
+Демонстрация параллельного опроса
+Завершите предыдущий опрос. В примере ниже create перезапишет demo-stage2.csv. Для сохранения предыдущих данных используйте append.
+$base = "http://localhost:8080"
+$body = @{
+apis = @("wikipedia")
+n = 2
+t = 5
+format = "csv"
+file = "demo-stage2.csv"
+mode = "create"
+sources = @{
+wikipedia = @(
+@{ query = "Казанский собор" }
+@{ query = "Эрмитаж" }
+@{ query = "Эрмитаж" }
+)
+}
+} | ConvertTo-Json -Depth 10
 
-Ожидаемый результат: `BUILD SUCCESSFUL`.
+Invoke-RestMethod -Method Post -Uri "$base/polling/start" -ContentType "application/json; charset=utf-8" -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
+Invoke-RestMethod -Uri "$base/polling/status"
+Дождитесь двух циклов опроса. Проверьте журнал и прочитайте сохранённые записи.
+Invoke-RestMethod -Method Post -Uri "$base/polling/stop"
+Get-Content .\logs\polling.log -Encoding UTF8 -Tail 25
+Invoke-RestMethod -Uri "$base/data?source=wikipedia" | ConvertTo-Json -Depth 10
+Import-Csv .\demo-stage2.csv -Encoding UTF8 | Group-Object source
+При t = 5 планировщик создаёт две задачи. Для «Эрмитажа» задано два одинаковых набора параметров, поэтому выполняется одна цепочка запросов. Сравните время [END] и следующего [START] для одного поискового запроса. Между ними должно пройти не менее пяти секунд. При занятых потоках ожидание может быть дольше.
+Одинаковые запросы и нулевой интервал
+Условия для двух одинаковых наборов одного источника	Поведение
+t > 0	Одна периодическая задача. Порядок ключей в наборе параметров не влияет на сравнение
+t = 0, n = 2	Две самостоятельные задачи могут выполняться одновременно
+t = 0, n = 1	Обе задачи остаются в очереди на выполнение и работают по очереди
+При положительном интервале используется scheduleWithFixedDelay. При нулевом интервале каждая задача после завершения снова ставится в очередь без заданной паузы. Пропущенное поле t означает интервал из конфигурации. Повторные результаты последующих циклов сохраняются в файл.
 
-### 2. Сбор данных из всех трёх API в JSON
+Для проверки t = 0 используйте тесты планировщика с подменой сетевых вызовов. Это позволяет проверить параллельный старт без непрерывных запросов к публичным API.
+.\gradlew.bat test --tests "aggregator.service.SchedulerServiceTest" --rerun-tasks
+Проверка ошибок
+Параметры проверяются до запуска задач и обращения к внешним API. При остановленном опросе выполните запрос с недопустимым числом потоков. Ожидается HTTP 400.
+try {
+Invoke-RestMethod -Method Post -Uri "$base/polling/start" -ContentType "application/json" -Body '{"n":0}'
+} catch {
+[int]$_.Exception.Response.StatusCode
+$_.ErrorDetails.Message
+}
+Для проверки HTTP 409 во время активного опроса повторно отправьте запрос на запуск с телом {}. Первый опрос продолжит работу. Завершите его через POST /polling/stop.
+Устройство приложения
+Компонент	Ответственность
+Application, AppConfig, AppProperties	Запуск Spring Boot, создание зависимостей и загрузка настроек
+PollingController, GlobalExceptionHandler	Приём HTTP-запросов и формирование ответов при ошибках
+PollingService	Подстановка настроек по умолчанию, проверка параметров, чтение данных
+SchedulerService	Управление пулом потоков, повторными запусками и остановкой
+DataAggregator, SourceRegistry	Выбор источника и получение записей для одного набора параметров
+HttpService, JsonResponseParser	Отправка HTTP-запросов и проверка структуры ответов
+OpenVanSource, WikipediaSource, OsrmSource	Проверка параметров источника, построение URL и преобразование ответа
+StorageRegistry, JsonStorage, CsvStorage	Выбор формата, чтение и запись файлов
+Каждая запись AggregatedRecord содержит источник source, категорию category, название title, время получения fetchedAt и характеристики attributes. В JSON характеристики хранятся как вложенный объект, в CSV — как JSON-текст в одной ячейке. Кодировка файлов — UTF-8.
 
-```powershell
-.\gradlew.bat run --args="collect --sources openvan,wikipedia,osrm --format json --mode new --file demo.json"
-```
-
-Программа выводит количество сохранённых записей и путь к файлу.
-Количество записей зависит от ответов API.
-
-### 3. Просмотр всех записей JSON
-
-```powershell
-.\gradlew.bat run --args="view --format json --file demo.json"
-```
-
-В выводе представлены записи трёх источников с общими полями:
-источник, категория, название, время получения и характеристики.
-
-Команда читает локальный файл без обращения к API.
-
-### 4. Фильтрация по источнику OSRM
-
-```powershell
-.\gradlew.bat run --args="view --format json --file demo.json --source osrm"
-```
-
-В выводе остаются только записи с источником `osrm`.
-
-### 5. Создание CSV с результатами Wikipedia
-
-```powershell
-.\gradlew.bat run --args="collect --sources wikipedia --format csv --mode new --file demo.csv"
-```
-
-Программа создаёт или перезаписывает `demo.csv`.
-Запомните количество сохранённых записей.
-
-### 6. Добавление маршрутов OSRM в тот же CSV
-
-```powershell
-.\gradlew.bat run --args="collect --sources osrm --format csv --mode append --file demo.csv"
-```
-
-Новые записи добавляются в файл с сохранением прежних.
-Запомните количество добавленных записей.
-
-### 7. Проверка дозаписи в CSV
-
-```powershell
-.\gradlew.bat run --args="view --format csv --file demo.csv"
-```
-
-В файле должны присутствовать статьи Wikipedia и маршруты OSRM.
-Количество показанных записей должно равняться сумме записей,
-сохранённых на шагах 5 и 6.
-
-### 8. Проверка обработки ошибки
-
-Укажите неизвестный источник:
-
-```powershell
-.\gradlew.bat run --args="collect --sources nope --format json --mode new --file demo-error.json"
-```
-
-Программа обработает `RegistryException` и запишет ошибку в лог.
-HTTP-запросы и сохранение данных выполняться не будут.
-Эта проверка не требует доступа к API.
-
-Просмотр последних строк лога:
-
-```powershell
-Get-Content -Encoding utf8 .\logs\errors.log -Tail 30
-```
-
-В логе будут сообщение об ошибке и стек вызовов.
-Поскольку исключение перехвачено приложением, Gradle может вывести
-`BUILD SUCCESSFUL` — это не означает, что данные были собраны.
+Методы чтения и записи синхронизированы на экземпляре хранилища. Потоки одного приложения, использующие этот экземпляр, обращаются к файлу по очереди. При добавлении данных в JSON блокировка охватывает чтение старого массива и запись обновлённого.
+Тесты и покрытие
+.\gradlew.bat clean build
+Start-Process .\build\reports\tests\test\index.html
+Start-Process .\build\reports\jacoco\test\html\index.html
+Первый отчёт показывает результаты тестов JUnit, второй — покрытие JaCoCo. Порог проверки Gradle составляет 70% по строкам. В строке Total вычтите из Lines соседнее значение Missed и разделите разность на Lines. Умножьте результат на 100 для получения процента покрытия строк. Столбец Cov. рядом с Missed Instructions показывает покрытие инструкций JVM.
